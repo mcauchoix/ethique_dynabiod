@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Questionnaire DynaBIOD</title>
+<style>
+/* Une colonne de lecture, des cartes plates ; la couleur sert seulement aux actions et aux alertes. */
+:root{
+  --bg:#F2F5F3; --surface:#FCFCFB; --ink:#16211B; --ink2:#4A5A52; --muted:#667570; --line:#D9E0DB;
+  --accent:#1E6B58; --accent-ink:#FFFFFF; --accent-soft:#DCEBE5;
+  --warn-bg:#FBEFD9; --warn-ink:#6B4308; --danger:#A83A2E;
+  --f:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121815; --surface:#1A1F1C; --ink:#E7EEE9; --ink2:#A9B7AF; --muted:#8C9A93; --line:#2D3631;
+  --accent:#5FB89F; --accent-ink:#0E1512; --accent-soft:#1F3029;
+  --warn-bg:#33281A; --warn-ink:#EAC98F; --danger:#E27A6E; color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 56px}
+h1,h2,h3{margin:0;line-height:1.25;text-wrap:balance}
+h1{font-size:1.45rem} h2{font-size:1.2rem} h3{font-size:1.02rem}
+p{margin:0}
+.wrap{max-width:900px;margin:0 auto}
+header.top{padding:22px 0 12px}
+.eyebrow{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 0 12px;position:sticky;top:0;background:var(--bg);z-index:5}
+button{font:inherit;cursor:pointer}
+.tab{border:1px solid var(--line);background:var(--surface);color:var(--ink2);padding:7px 14px;border-radius:999px;font-weight:500;white-space:nowrap}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;margin:0 0 14px;min-width:0}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.grow{flex:1;min-width:0}
+.muted{color:var(--muted)} .small{font-size:.85rem}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px;border-radius:8px;font-weight:500}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{color:var(--danger);border-color:var(--danger)}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.sm{padding:4px 9px;font-size:.85rem}
+.note{background:var(--warn-bg);color:var(--warn-ink);border-radius:8px;padding:10px 12px;font-size:.9rem;margin-bottom:12px}
+.ok{background:var(--accent-soft);color:var(--ink);border-radius:8px;padding:10px 12px;font-size:.9rem;margin-bottom:12px}
+progress{width:100%;height:6px;accent-color:var(--accent)}
+.q{padding:14px 0;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:none}
+.q-label{font-weight:500;margin-bottom:8px}
+.q-hint{font-size:.85rem;color:var(--muted);margin-top:4px}
+.req{color:var(--danger)}
+.pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pills input{position:absolute;opacity:0;pointer-events:none}
+.pills label{border:1px solid var(--line);border-radius:8px;min-width:42px;text-align:center;padding:7px 10px;cursor:pointer;background:var(--bg);color:var(--ink2)}
+.pills input:checked+label{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.pills input:focus-visible+label{outline:2px solid var(--accent);outline-offset:2px}
+.pills input:disabled+label{opacity:.7;cursor:default}
+.ends{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);max-width:330px;margin-top:3px}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opts label{display:flex;gap:8px;align-items:flex-start}
+input[type=number],input[type=text],input[type=password],select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;max-width:100%}
+input[type=number]{width:170px;font-variant-numeric:tabular-nums}
+textarea{width:100%;min-height:76px}
+.unit{color:var(--muted);margin-left:8px}
+.dual{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center}
+.bad{outline:2px solid var(--danger);outline-offset:6px;border-radius:6px}
+.err{color:var(--danger);font-size:.85rem;margin-top:4px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.sub-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.item{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0;background:var(--bg);min-width:0}
+.item .head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.item .lbl{flex:1;min-width:160px;overflow-wrap:anywhere}
+.badge{font-size:.72rem;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--ink2);background:var(--surface);white-space:nowrap}
+.edit{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}
+.edit label{display:flex;flex-direction:column;gap:3px;font-size:.82rem;color:var(--ink2)}
+.edit .wide{grid-column:1/-1}
+.savebar{position:sticky;top:48px;z-index:4;justify-content:space-between}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;white-space:nowrap}
+th{color:var(--ink2);font-weight:600}
+a{color:var(--accent)}
+footer{margin-top:28px;font-size:.8rem;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">DynaBIOD · atelier d'éthique</div>
+    <h1 id="title">Questionnaire</h1>
+  </header>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Administration" hidden></nav>
+  <main id="app"><p class="muted">Chargement…</p></main>
+  <footer><a href="#admin" id="adminlink">Administration</a></footer>
+</div>
+
+<script>
+/* ============================ Réglage à faire une fois ============================
+   Collez ici l'adresse du déploiement Google Apps Script (elle se termine par /exec).
+   Tant qu'elle est vide, la page fonctionne en mode démonstration, dans ce navigateur seulement. */
+const API_URL = '';
+/* ================================================================================ */
+
+const DEFAULT_SETTINGS = {
+  title:'Questionnaire d\'éthique : coûts et bénéfices du programme',
+  intro:'Ce questionnaire prend 25 à 35 minutes. Il est anonyme : aucun nom ni laboratoire n\'est demandé. Vos réponses servent à une analyse globale pour l\'atelier d\'éthique du lancement. Pour les échelles, 1 = pas du tout, 5 = tout à fait. Répondez à la question d\'estimation a priori (partie C) avant de saisir vos chiffres. Saisissez les nombres sans espace ; laissez vide si vous ne savez pas.',
+  thanks:'Merci. Votre réponse est enregistrée. Pour explorer l\'effet de vos choix sur le bilan, ouvrez le simulateur (fichier HTML fourni par l\'équipe d\'organisation) sur votre ordinateur.'
+};
+const SECTIONS = [
+  {id:'A', title:'A · Votre profil'},
+  {id:'B', title:'B · Environnement : empreinte carbone'},
+  {id:'C', title:'C · Animal : vies d\'invertébrés'},
+  {id:'D', title:'D · Savoirs : IA, ADN et savoirs naturalistes'},
+  {id:'E', title:'E · Bénéfices attendus'},
+  {id:'F', title:'F · Votre scénario'}
+];
+const ITEMS = [
+ {id:'A1',sec:'A',type:'multi',label:'Dans quel(s) projet(s) ou pôle(s) travaillez-vous ?',options:['PC0 Coordination','PC1 Référentiel multimodal','PC2 Standards et protocoles','PC3 Suivis et tendances','PC4 Dynamiques et scénarios','PT1 Génomique','PT2 Collections','PT3 Données','PT4 Statistiques et IA','PT5 Transfert']},
+ {id:'A2',sec:'A',type:'choice',label:'Votre fonction principale',options:['Chercheur·e ou enseignant·e-chercheur·e','Ingénieur·e ou technicien·ne','Doctorant·e ou post-doctorant·e','Gestionnaire (OFB, CBN, parc…)','Naturaliste ou taxonomiste','Autre']},
+ {id:'A3',sec:'A',type:'choice',label:'Votre discipline d\'origine',options:['Taxonomie, systématique','Écologie','Génomique, bio-informatique','Statistiques, IA','Sciences humaines et sociales','Gestion, action publique','Autre']},
+
+ {id:'B1',sec:'B',type:'scale',label:'L\'empreinte environnementale de DynaBIOD est un enjeu important pour le programme.'},
+ {id:'B2',sec:'B',type:'scale',label:'Cette empreinte est acceptable au regard des connaissances produites.'},
+ {id:'B3',sec:'B',type:'scale',label:'Il est légitime de limiter certaines activités (missions lointaines, calcul) pour réduire l\'empreinte.'},
+ {id:'B4',sec:'B',type:'number',role:'km_train',unit:'km / an',label:'Déplacements en train',hint:'Cumul pour votre équipe, tous voyageurs confondus (km × personnes).'},
+ {id:'B5',sec:'B',type:'number',role:'km_plane_short',unit:'km / an',label:'Déplacements en avion, court et moyen courrier',hint:'Moins de 3 500 km par trajet, cumul équipe.'},
+ {id:'B6',sec:'B',type:'number',role:'km_plane_long',unit:'km / an',label:'Déplacements en avion, long courrier',hint:'Outre-mer, missions internationales, cumul équipe.'},
+ {id:'B7',sec:'B',type:'number',role:'km_car',unit:'km / an',label:'Déplacements en voiture ou véhicule de terrain',hint:'Kilomètres par véhicule, cumul équipe.'},
+ {id:'B8',sec:'B',type:'number',role:'seq_samples',unit:'échantillons / an',label:'Échantillons séquencés (barcoding, metabarcoding, ADNe)'},
+ {id:'B9',sec:'B',type:'number',role:'gpu_hours',unit:'heures GPU / an',label:'Calcul sur GPU (IA, apprentissage profond)'},
+ {id:'B10',sec:'B',type:'number',role:'cpu_hours',unit:'heures CPU / an',label:'Calcul sur CPU (bio-informatique, modèles)'},
+ {id:'B11',sec:'B',type:'number',role:'equip_eur',unit:'€ / an',label:'Équipements achetés (ordinateurs, robots, caméras, congélateurs)'},
+ {id:'B12',sec:'B',type:'choice',label:'Ces chiffres sont plutôt…',options:['Mesurés','Estimés','Je ne sais pas vraiment']},
+
+ {id:'C1',sec:'C',type:'scale',label:'Tuer des invertébrés à des fins scientifiques pose un problème éthique.'},
+ {id:'C2',sec:'C',type:'scale',label:'Ce problème est moins important que pour les vertébrés.'},
+ {id:'C3',sec:'C',type:'scale',label:'Le nombre d\'individus tués dans DynaBIOD est négligeable face à d\'autres causes (agriculture, routes, éclairage).'},
+ {id:'C4',sec:'C',type:'scale',label:'Prélever des spécimens de référence est acceptable car ils restent en collection.'},
+ {id:'C5',sec:'C',type:'choice',role:'prior_kill',label:'À votre avis, combien d\'invertébrés DynaBIOD tuera-t-il sur 8 ans ?',hint:'Répondez avant de saisir les chiffres ci-dessous : votre estimation sera comparée à votre bilan.',options:['Moins de 10 000','10 000 à 1 million','1 million à 100 millions','Plus de 100 millions','Je ne sais pas'],ranges:[[0,4],[4,6],[6,8],[8,10],null]},
+ {id:'C6',sec:'C',type:'number',role:'traps',unit:'pièges / an',label:'Pièges posés (interception, Barber, Malaise, bacs colorés…)'},
+ {id:'C7',sec:'C',type:'number',role:'collections_per_trap',unit:'relèves / piège / an',label:'Relèves par piège'},
+ {id:'C8',sec:'C',type:'number',role:'ind_per_collection',unit:'individus / relève',label:'Individus par relève (moyenne)',hint:'Estimation par sous-échantillon acceptable.'},
+ {id:'C9',sec:'C',type:'number',role:'nonlethal_share',unit:'%',min:0,max:100,label:'Part de vos relevés qui ne tuent pas (photo, acoustique, ADNe d\'eau ou de fleurs)'},
+ {id:'C10',sec:'C',type:'number',role:'bycatch_pct',unit:'%',min:0,max:100,label:'Part de captures non ciblées (pollinisateurs, auxiliaires, vertébrés)'},
+ {id:'C11',sec:'C',type:'number',role:'crabrones',unit:'individus / an',label:'Crabrones et frelons capturés',hint:'Vespa crabro, Vespa velutina et autres Vespidae.'},
+
+ {id:'D1',sec:'D',type:'scale',label:'L\'ADN et l\'IA vont remplacer une grande partie du travail des taxonomistes.'},
+ {id:'D2',sec:'D',type:'scale',label:'Ce remplacement serait une perte de savoirs, pas seulement un changement d\'outil.'},
+ {id:'D3',sec:'D',type:'scale',label:'DynaBIOD renforce la taxonomie (formation, postes, validation des référentiels).'},
+ {id:'D4',sec:'D',type:'scale',label:'Les naturalistes, amateurs comme professionnels, sont suffisamment reconnus dans le programme.'},
+ {id:'D5',sec:'D',type:'number',role:'ai_only_share',unit:'%',min:0,max:100,label:'Part des identifications de votre équipe faites par IA ou ADN seuls, sans validation humaine'},
+ {id:'D6',sec:'D',type:'number',role:'taxo_budget_pct',unit:'%',min:0,max:100,label:'Part du budget de votre équipe consacrée à l\'emploi ou à la formation de taxonomistes'},
+ {id:'D7',sec:'D',type:'text',label:'Que perdrait-on, concrètement, si une identification par IA ou ADN remplaçait celle d\'un expert ?'},
+
+ {id:'E1',sec:'E',type:'dual',role:'ben_data',label:'Nouvelles espèces décrites et référentiel d\'identification multimodal'},
+ {id:'E2',sec:'E',type:'dual',role:'ben_data',label:'Séries temporelles longues sur plantes et invertébrés (collections et suivis)'},
+ {id:'E3',sec:'E',type:'dual',role:'ben_data',label:'Compréhension du fonctionnement des écosystèmes et des interactions'},
+ {id:'E4',sec:'E',type:'dual',role:'ben_data',label:'Attribution des causes de déclin (climat, usage des sols, pollutions, invasions)'},
+ {id:'E5',sec:'E',type:'dual',role:'ben_policy',label:'Scénarios et outils d\'aide à la décision pour la SNB et la SNAP'},
+ {id:'E6',sec:'E',type:'dual',role:'ben_policy',label:'Standardisation des protocoles et du réseau de surveillance nationale'},
+ {id:'E7',sec:'E',type:'dual',role:'ben_data',label:'Publications scientifiques'},
+ {id:'E8',sec:'E',type:'dual',role:'ben_outreach',label:'Vulgarisation, formation et sensibilisation du public'},
+ {id:'E9',sec:'E',type:'dual',role:'ben_taxo',label:'Renforcement des savoirs taxonomiques et naturalistes'},
+ {id:'E10',sec:'E',type:'scale',role:'justify_carbon',label:'Globalement, les bénéfices attendus justifient l\'empreinte carbone du programme.'},
+ {id:'E11',sec:'E',type:'scale',role:'justify_kill',label:'Globalement, les bénéfices attendus justifient le nombre d\'invertébrés tués.'},
+ {id:'E12',sec:'E',type:'scale',role:'justify_know',label:'Globalement, les bénéfices attendus justifient les risques pour les savoirs naturalistes.'},
+
+ {id:'F1',sec:'F',type:'lever',role:'lv_visio',unit:'%',min:0,max:80,step:5,label:'Déplacements remplacés par de la visioconférence',hint:'Baisse le carbone ; réduit aussi les échanges de terrain et de transfert.'},
+ {id:'F2',sec:'F',type:'lever',role:'lv_plane_train',unit:'%',min:0,max:100,step:5,label:'Trajets en avion remplacés par le train',hint:'Même distance, émissions bien plus faibles par kilomètre.'},
+ {id:'F3',sec:'F',type:'lever',role:'lv_mutual_seq',unit:'%',min:0,max:50,step:5,label:'Séquençages évités par mutualisation entre équipes',hint:'Moins d\'échantillons séquencés, sans perte si les runs sont partagés.'},
+ {id:'F4',sec:'F',type:'lever',role:'lv_gpu_cut',unit:'%',min:0,max:80,step:5,label:'Sobriété du calcul (heures GPU et CPU en moins)',hint:'Modèles plus légers, moins d\'essais inutiles.'},
+ {id:'F5',sec:'F',type:'lever',role:'lv_equip_reuse',unit:'%',min:0,max:60,step:5,label:'Équipements remplacés par du réemploi ou de la mutualisation',hint:'Moins d\'achats neufs.'},
+ {id:'F6',sec:'F',type:'lever',role:'lv_traps',unit:'%',min:-80,max:50,step:5,label:'Variation du nombre de pièges',hint:'Moins de pièges : moins de vies et moins de données. Plus de pièges : l\'inverse.'},
+ {id:'F7',sec:'F',type:'lever',role:'lv_nonlethal',unit:'%',min:0,max:80,step:5,label:'Relevés létaux remplacés par des méthodes non létales',hint:'ADNe, photo, acoustique : moins de vies, mais plus de séquençage et un peu moins d\'information.'},
+ {id:'F8',sec:'F',type:'lever',role:'lv_selective',unit:'%',min:0,max:70,step:5,label:'Réduction des captures non ciblées (grilles, tamis, relèves plus fréquentes)',hint:'Épargne pollinisateurs, auxiliaires et vertébrés.'},
+ {id:'F9',sec:'F',type:'lever',role:'lv_valid',unit:'%',min:0,max:100,step:5,label:'Identifications validées par un expert humain',hint:'Plus de validation : moins de risque pour les savoirs, plus de travail d\'expertise.'},
+ {id:'F10',sec:'F',type:'lever',role:'lv_taxo',unit:'%',min:0,max:20,step:1,label:'Part du budget consacrée aux taxonomistes et naturalistes',hint:'Emploi, formation, crédit des savoirs naturalistes.'},
+ {id:'F11',sec:'F',type:'text',label:'Qu\'est-ce qui vous préoccupe le plus, sur le plan éthique, dans DynaBIOD ?'}
+];
+const SCALE_ENDS = ['Pas du tout','Tout à fait'];
+const TYPE_LABELS = {scale:'Échelle de 1 à 5',number:'Nombre',choice:'Choix unique',multi:'Choix multiple',dual:'Importance et probabilité (2 échelles)',lever:'Nombre : décision du scénario (vide = pas de changement)',text:'Texte libre'};
+const ROLE_RE = {number:/^(km_|seq_|gpu_|cpu_|equip_|traps|collections|ind_|nonlethal|bycatch|crabrones|ai_only|taxo_budget)/,choice:/^prior_kill$/,dual:/^ben_/,scale:/^justify_/,lever:/^lv_/};
+const ROLE_LABELS = {
+  km_train:'Train (km)',km_plane_short:'Avion court courrier (km)',km_plane_long:'Avion long courrier (km)',km_car:'Voiture (km)',
+  seq_samples:'Échantillons séquencés',gpu_hours:'Heures GPU',cpu_hours:'Heures CPU',equip_eur:'Équipements (€)',
+  traps:'Nombre de pièges',collections_per_trap:'Relèves par piège',ind_per_collection:'Individus par relève',
+  nonlethal_share:'Part non létale (%)',bycatch_pct:'Captures non ciblées (%)',crabrones:'Crabrones capturés',
+  ai_only_share:'Identifications sans validation (%)',taxo_budget_pct:'Budget taxonomistes (%)',
+  prior_kill:'Estimation a priori des vies',ben_data:'Bénéfice : connaissances',ben_policy:'Bénéfice : action publique',
+  ben_taxo:'Bénéfice : savoirs taxonomiques',ben_outreach:'Bénéfice : transfert et vulgarisation',
+  justify_carbon:'Jugement : carbone',justify_kill:'Jugement : vies',justify_know:'Jugement : savoirs',
+  lv_visio:'Levier : visio',lv_plane_train:'Levier : avion vers train',lv_mutual_seq:'Levier : mutualisation du séquençage',lv_gpu_cut:'Levier : sobriété du calcul',
+  lv_equip_reuse:'Levier : réemploi',lv_traps:'Levier : nombre de pièges',lv_nonlethal:'Levier : méthodes non létales',lv_selective:'Levier : pièges sélectifs',
+  lv_valid:'Levier : validation experte',lv_taxo:'Levier : budget taxonomistes'
+};
+const CODE_RE = /^[A-Za-z][A-Za-z0-9]{0,11}$/;
+
+/* ============================ État ============================ */
+function clone(o){return JSON.parse(JSON.stringify(o))}
+let cfg = {settings:clone(DEFAULT_SETTINGS), sections:clone(SECTIONS), items:clone(ITEMS)};
+let cfgVersion = 0;
+let answers = {};
+let view = 'survey';              // survey | thanks | login | admin
+let loadError = '';
+let submitting = false, submitError = '', missing = [], badNum = [];
+let adminKey = ''; try{ adminKey = sessionStorage.getItem('dynabiod-key')||'' }catch(_){}
+let adminTab = 'questions', openEdit = null, confirmKey = null, dirty = false, saveMsg = null, codeErr = {};
+let resp = null, respError = '', respLoading = false;
+const DEMO = !API_URL;
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function secItems(sid){return cfg.items.filter(i=>i.sec===sid)}
+function itemById(id){return cfg.items.find(i=>i.id===id)}
+
+/* ============================ Accès au serveur ============================ */
+const demoStore = (function(){ try{ const s=JSON.parse(localStorage.getItem('dynabiod-demo')||'null'); if(s) return s }catch(_){} return {config:null,version:0,rows:[]} })();
+function demoSave(){ try{ localStorage.setItem('dynabiod-demo',JSON.stringify(demoStore)) }catch(_){} }
+function demoHeaders(){ const h=['id','submitdate','cfgversion']; demoStore.rows.forEach(r=>Object.keys(r).forEach(k=>{if(!h.includes(k)) h.push(k)})); return h }
+async function demoApi(action,p){
+  if(action==='config') return {ok:true,config:demoStore.config,version:demoStore.version};
+  if(action==='check') return {ok:true};
+  if(action==='saveConfig'){ demoStore.config=p.config; demoStore.version=Date.now(); demoSave(); return {ok:true,version:demoStore.version} }
+  if(action==='submit'){ demoStore.rows.push(Object.assign({id:'demo-'+Date.now(),submitdate:new Date().toISOString(),cfgversion:demoStore.version},p.row)); demoSave(); return {ok:true} }
+  if(action==='list'){ const h=demoHeaders(); return {ok:true,headers:h,rows:demoStore.rows.map(r=>h.map(k=>r[k]==null?'':r[k])),url:''} }
+  if(action==='delete'){ demoStore.rows=demoStore.rows.filter(r=>r.id!==p.id); demoSave(); return {ok:true} }
+  return {ok:false,error:'Action inconnue.'};
+}
+async function api(action,payload){
+  if(DEMO) return demoApi(action,payload||{});
+  let r;
+  if(action==='config') r=await fetch(API_URL+(API_URL.includes('?')?'&':'?')+'action=config');
+  else r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action},payload||{}))});
+  if(!r.ok) throw new Error('Réponse du serveur : '+r.status);
+  return r.json();
+}
+
+/* ============================ Questionnaire ============================ */
+function qHtml(it,A,dis){
+  const v=A[it.id], idf='q_'+it.id, req=it.req?'<span class="req" title="Obligatoire"> *</span>':'';
+  const d=dis?' disabled':'';
+  let body='';
+  if(it.type==='scale'){
+    body=`<div class="pills" role="radiogroup" aria-label="${esc(it.label)}">${[1,2,3,4,5].map(n=>`<input type="radio" name="${idf}" id="${idf}_${n}" value="${n}" ${v===n?'checked':''}${d}><label for="${idf}_${n}">${n}</label>`).join('')}</div><div class="ends"><span>1 · ${SCALE_ENDS[0]}</span><span>5 · ${SCALE_ENDS[1]}</span></div>`;
+  } else if(it.type==='number'||it.type==='lever'){
+    const mn=it.min!=null?` min="${it.min}"`:(it.type==='lever'?'':' min="0"'), mx=it.max!=null?` max="${it.max}"`:'';
+    const ph=it.type==='lever'?' placeholder="vide = pas de changement"':'';
+    body=`<input type="number" inputmode="decimal" id="${idf}" data-id="${it.id}" step="any"${mn}${mx}${ph} value="${v==null?'':esc(v)}"${d}><span class="unit">${esc(it.unit||'')}</span>`;
+    if(badNum.includes(it.id)) body+=`<div class="err">Valeur attendue entre ${it.min!=null?it.min:0} et ${it.max!=null?it.max:'…'}.</div>`;
+  } else if(it.type==='choice'){
+    body=`<div class="opts" role="radiogroup">${(it.options||[]).map(o=>`<label><input type="radio" name="${idf}" value="${esc(o)}" ${v===o?'checked':''}${d}> <span>${esc(o)}</span></label>`).join('')}</div>`;
+  } else if(it.type==='multi'){
+    const arr=Array.isArray(v)?v:[];
+    body=`<div class="opts">${(it.options||[]).map(o=>`<label><input type="checkbox" name="${idf}" value="${esc(o)}" ${arr.includes(o)?'checked':''}${d}> <span>${esc(o)}</span></label>`).join('')}</div>`;
+  } else if(it.type==='dual'){
+    const a=v||{};
+    const row=(k,lab)=>`<span class="small">${lab}</span><div class="pills" role="radiogroup" aria-label="${lab}">${[1,2,3,4,5].map(n=>`<input type="radio" name="${idf}_${k}" id="${idf}_${k}${n}" value="${n}" ${a[k]===n?'checked':''}${d}><label for="${idf}_${k}${n}">${n}</label>`).join('')}</div>`;
+    body=`<div class="dual">${row('i','Importance')}${row('p','Probabilité')}</div><div class="ends" style="max-width:none"><span>1 = faible</span><span>5 = très forte</span></div>`;
+  } else {
+    body=`<textarea id="${idf}" data-id="${it.id}"${d}>${esc(v||'')}</textarea>`;
+  }
+  const hint=[it.hint,it.type==='lever'?'Laissez vide pour ne rien changer.':''].filter(Boolean).join(' ');
+  return `<div class="q${missing.includes(it.id)?' bad':''}" id="qq_${it.id}"><div class="q-label">${esc(it.label)}${req}</div>${body}${hint?`<div class="q-hint">${esc(hint)}</div>`:''}</div>`;
+}
+function answered(it,A){
+  const v=A[it.id];
+  if(it.type==='dual') return !!(v&&v.i&&v.p);
+  if(it.type==='multi') return Array.isArray(v)&&v.length>0;
+  return v!=null&&v!=='';
+}
+function progressVal(){
+  const its=cfg.items.filter(i=>i.type!=='text'); if(!its.length) return 100;
+  return Math.round(100*its.filter(i=>answered(i,answers)).length/its.length);
+}
+function sectionsHtml(A,dis){
+  return cfg.sections.map(s=>{
+    const its=secItems(s.id); if(!its.length) return '';
+    return `<section class="card"><h2 style="margin-bottom:6px">${esc(s.title)}</h2>${its.map(i=>qHtml(i,A,dis)).join('')}</section>`;
+  }).join('');
+}
+function surveyHtml(){
+  let h='';
+  if(DEMO) h+=`<div class="note"><strong>Mode démonstration.</strong> L'adresse du serveur Google n'est pas encore renseignée dans la page : les réponses restent dans ce navigateur. Voir le guide d'installation.</div>`;
+  if(loadError) return h+`<div class="note">${esc(loadError)}</div><button class="btn primary" id="retry">Réessayer</button>`;
+  h+=`<div class="card"><p>${esc(cfg.settings.intro||'').replace(/\n/g,'<br>')}</p><div class="row" style="margin-top:10px"><progress id="prog" max="100" value="${progressVal()}"></progress></div><p class="small muted" id="progt" style="margin-top:4px">${progressVal()} % complété · brouillon gardé dans ce navigateur</p></div>`;
+  h+=sectionsHtml(answers,false);
+  h+=`<div class="hp" aria-hidden="true"><label>Ne pas remplir <input type="text" id="hp" name="website" tabindex="-1" autocomplete="off"></label></div>`;
+  if(missing.length) h+=`<div class="note">Il manque ${missing.length} réponse(s) obligatoire(s), surlignées ci-dessus.</div>`;
+  if(badNum.length) h+=`<div class="note">${badNum.length} nombre(s) hors des bornes autorisées, surlignés ci-dessus.</div>`;
+  if(submitError) h+=`<div class="note">${esc(submitError)}</div>`;
+  h+=`<div class="row"><button class="btn primary" id="submit"${submitting?' disabled':''}>${submitting?'Envoi…':'Envoyer ma réponse'}</button></div>`;
+  return h;
+}
+function thanksHtml(){
+  return `<div class="ok"><p>${esc(cfg.settings.thanks||'Merci.').replace(/\n/g,'<br>')}</p></div><button class="btn" id="again">Remplir une nouvelle réponse</button>`;
+}
+/* Une ligne de feuille : une colonne par code. Les choix sont enregistrés par numéro (1, 2, 3…), comme dans LimeSurvey. */
+function flatten(items,A){
+  const row={};
+  items.forEach(it=>{
+    const v=A[it.id], c=it.id;
+    if(it.type==='dual'){ row[c+'i']=v&&v.i?v.i:''; row[c+'p']=v&&v.p?v.p:'' }
+    else if(it.type==='multi'){ (it.options||[]).forEach((o,k)=>{row[c+'[SQ'+String(k+1).padStart(2,'0')+']']=(Array.isArray(v)&&v.includes(o))?'Y':''}) }
+    else if(it.type==='choice'){ const k=(it.options||[]).indexOf(v); row[c]=k>=0?k+1:'' }
+    else if(it.type==='scale'||it.type==='number'||it.type==='lever'){ row[c]=(typeof v==='number'&&isFinite(v))?v:'' }
+    else row[c]=v==null?'':String(v);
+  });
+  return row;
+}
+function bindSurvey(root){
+  root.addEventListener('input',e=>{
+    const t=e.target; if(view!=='survey'||!t.name&&!(t.dataset&&t.dataset.id)) return;
+    if(t.type==='radio'&&t.name.startsWith('q_')){
+      const m=t.name.match(/^q_(.+?)(?:_(i|p))?$/); const id=m[1], sub=m[2], it=itemById(id); if(!it) return;
+      if(it.type==='dual'&&sub) answers[id]=Object.assign({},answers[id],{[sub]:+t.value});
+      else if(it.type==='scale') answers[id]=+t.value; else answers[id]=t.value;
+    } else if(t.type==='checkbox'&&t.name.startsWith('q_')){
+      const id=t.name.slice(2); const cur=Array.isArray(answers[id])?answers[id].slice():[];
+      if(t.checked){ if(!cur.includes(t.value)) cur.push(t.value) } else { const i=cur.indexOf(t.value); if(i>=0) cur.splice(i,1) }
+      answers[id]=cur;
+    } else if(t.dataset&&t.dataset.id){
+      const id=t.dataset.id;
+      if(t.type==='number') answers[id]=t.value===''?undefined:parseFloat(t.value); else answers[id]=t.value;
+    } else return;
+    const p=document.getElementById('prog'); if(p){ p.value=progressVal(); document.getElementById('progt').textContent=progressVal()+' % complété · brouillon gardé dans ce navigateur' }
+    try{ localStorage.setItem('dynabiod-draft',JSON.stringify(answers)) }catch(_){}
+  });
+  root.addEventListener('click',e=>{
+    if(e.target.closest('#submit')) submit();
+    if(e.target.closest('#retry')) boot();
+    if(e.target.closest('#again')){ view='survey'; answers={}; render() }
+  });
+}
+async function submit(){
+  if(submitting) return;
+  missing=cfg.items.filter(i=>i.req&&!answered(i,answers)).map(i=>i.id);
+  badNum=cfg.items.filter(i=>(i.type==='number'||i.type==='lever')&&typeof answers[i.id]==='number'&&((i.min!=null&&answers[i.id]<i.min)||(i.max!=null&&answers[i.id]>i.max))).map(i=>i.id);
+  submitError='';
+  if(missing.length||badNum.length){ render(); const el=document.getElementById('qq_'+(missing[0]||badNum[0])); if(el) el.scrollIntoView({block:'center'}); return }
+  const hp=(document.getElementById('hp')||{}).value||'';
+  submitting=true; render();
+  try{
+    const r=await api('submit',{row:flatten(cfg.items,answers),hp});
+    if(!r.ok) throw new Error(r.error||'Le serveur a refusé la réponse.');
+    submitting=false; view='thanks'; answers={};
+    try{ localStorage.removeItem('dynabiod-draft'); localStorage.setItem('dynabiod-sent',String(Date.now())) }catch(_){}
+    render(); window.scrollTo(0,0);
+  }catch(e){
+    submitting=false; submitError='La réponse n\'a pas pu être envoyée ('+(e.message||'erreur réseau')+'). Vos réponses sont conservées : réessayez dans un instant.'; render();
+  }
+}
+
+/* ============================ Administration ============================ */
+function adminTabsHtml(){
+  const t=[['questions','Questions'],['settings','Textes'],['preview','Aperçu'],['responses','Réponses'],['export','Export pour R']];
+  return t.map(x=>`<button class="tab" role="tab" data-atab="${x[0]}" aria-selected="${adminTab===x[0]}">${x[1]}</button>`).join('')+`<button class="tab" data-act="logout" style="margin-left:auto">Quitter</button>`;
+}
+function loginHtml(){
+  return `<div class="card" style="max-width:460px"><h2>Administration</h2><p class="small muted" style="margin:6px 0 12px">${DEMO?'Mode démonstration : toute clé est acceptée.':'Saisissez la clé définie dans le script Google (variable ADMIN_KEY).'}</p>
+  <form id="loginform"><label class="small muted" for="adminkey">Clé d'administrateur</label><div class="row" style="margin-top:4px"><input type="password" id="adminkey" autocomplete="current-password" class="grow" style="min-width:200px"><button class="btn primary" type="submit">Se connecter</button></div></form>
+  <p class="err" id="loginerr">${esc(saveMsg&&saveMsg.login||'')}</p><p style="margin-top:10px"><a href="#" id="backsurvey">Retour au questionnaire</a></p></div>`;
+}
+function saveBar(){
+  const m=saveMsg&&saveMsg.text?`<span class="small" style="color:${saveMsg.ok?'var(--ink2)':'var(--danger)'}">${esc(saveMsg.text)}</span>`:'';
+  return `<div class="card row savebar"><span class="small ${dirty?'':'muted'}">${dirty?'Modifications non publiées : les participants ne les voient pas encore.':'Les questions publiées sont à jour.'}</span>${m}<span class="row" style="gap:8px"><button class="btn ghost" data-act="discard"${dirty?'':' disabled'}>Annuler les modifications</button><button class="btn primary" data-act="saveCfg"${dirty?'':' disabled'}>Enregistrer et publier</button></span></div>`;
+}
+function adminQuestions(){
+  let h=saveBar();
+  h+=`<p class="small muted" style="margin:0 0 12px">Les réponses déjà reçues restent dans la feuille. Évitez de changer le code d'une question ou l'ordre de ses options après le début de la collecte : les anciennes et les nouvelles réponses ne seraient plus comparables.</p>`;
+  cfg.sections.forEach((s,si)=>{
+    const its=secItems(s.id);
+    h+=`<section class="card"><div class="row"><div class="grow"><label class="small muted" for="st_${s.id}">Titre de la section (${esc(s.id)})</label><input type="text" id="st_${s.id}" data-sectitle="${s.id}" value="${esc(s.title)}" style="width:100%"></div>
+      <div class="row" style="gap:6px;align-self:flex-end"><button class="btn sm" data-act="secup" data-sec="${s.id}"${si===0?' disabled':''} aria-label="Monter la section">↑</button><button class="btn sm" data-act="secdown" data-sec="${s.id}"${si===cfg.sections.length-1?' disabled':''} aria-label="Descendre la section">↓</button><button class="btn sm" data-act="addItem" data-sec="${s.id}">Ajouter une question</button>${confirmKey==='sec:'+s.id?`<button class="btn sm danger" data-act="delSec" data-sec="${s.id}">Confirmer : supprimer avec ses ${its.length} question(s)</button>`:`<button class="btn sm ghost" data-act="askDelSec" data-sec="${s.id}">Supprimer</button>`}</div></div>`;
+    its.forEach((it,ii)=>{
+      h+=`<div class="item"><div class="head"><span class="badge">${esc(it.id)}</span><span class="badge">${esc(TYPE_LABELS[it.type]?TYPE_LABELS[it.type].split(' (')[0].split(' :')[0]:it.type)}</span>${it.role?`<span class="badge" title="Alimente le calcul du simulateur">${esc(ROLE_LABELS[it.role]||it.role)}</span>`:''}${it.req?'<span class="badge">obligatoire</span>':''}<span class="lbl">${esc(it.label)}</span>
+        <span class="row" style="gap:4px"><button class="btn sm" data-act="up" data-id="${it.id}" aria-label="Monter"${ii===0?' disabled':''}>↑</button><button class="btn sm" data-act="down" data-id="${it.id}" aria-label="Descendre"${ii===its.length-1?' disabled':''}>↓</button><button class="btn sm" data-act="edit" data-id="${it.id}">${openEdit===it.id?'Fermer':'Modifier'}</button>${confirmKey==='it:'+it.id?`<button class="btn sm danger" data-act="del" data-id="${it.id}">Confirmer</button>`:`<button class="btn sm ghost" data-act="askDel" data-id="${it.id}">Supprimer</button>`}</span></div>
+        ${confirmKey==='it:'+it.id?`<p class="small" style="margin-top:6px;color:var(--danger)">La colonne ${esc(it.id)} reste dans la feuille avec les réponses déjà reçues.${it.role?' Cette question alimente le simulateur et le script R.':''}</p>`:''}
+        ${openEdit===it.id?editForm(it):''}</div>`;
+    });
+    if(!its.length) h+=`<p class="small muted" style="margin-top:8px">Aucune question dans cette section.</p>`;
+    h+=`</section>`;
+  });
+  h+=`<div class="row"><button class="btn" data-act="addSec">Ajouter une section</button></div>`;
+  return h;
+}
+function editForm(it){
+  const re=ROLE_RE[it.type]; const roles=re?Object.keys(ROLE_LABELS).filter(r=>re.test(r)):[];
+  const secOpts=cfg.sections.map(s=>`<option value="${s.id}"${s.id===it.sec?' selected':''}>${esc(s.title)}</option>`).join('');
+  const typeOpts=Object.keys(TYPE_LABELS).map(t=>`<option value="${t}"${t===it.type?' selected':''}>${esc(TYPE_LABELS[t])}</option>`).join('');
+  const roleOpts=`<option value="">Aucun (analyse seulement)</option>`+roles.map(r=>`<option value="${r}"${r===it.role?' selected':''}>${esc(ROLE_LABELS[r])}</option>`).join('');
+  const showOpts=it.type==='choice'||it.type==='multi', showNum=it.type==='number'||it.type==='lever';
+  return `<div class="edit" data-edit="${it.id}">
+    <label class="wide">Texte de la question<textarea data-f="label" style="min-height:56px">${esc(it.label)}</textarea></label>
+    <label>Code de la question<input type="text" data-f="id" value="${esc(it.id)}" maxlength="12" style="max-width:160px">${codeErr[it.id]?`<span class="err">${esc(codeErr[it.id])}</span>`:'<span class="muted">Lettres et chiffres, commence par une lettre. Nom de la colonne dans la feuille.</span>'}</label>
+    <label>Type de réponse<select data-f="type">${typeOpts}</select></label>
+    <label>Section<select data-f="sec">${secOpts}</select></label>
+    <label>Alimente le simulateur (facultatif)<select data-f="role">${roleOpts}</select></label>
+    ${showNum?`<label>Unité<input type="text" data-f="unit" value="${esc(it.unit||'')}"></label>`:''}
+    ${showNum?`<label>Minimum<input type="number" data-f="min" step="any" value="${it.min==null?'':it.min}"></label><label>Maximum<input type="number" data-f="max" step="any" value="${it.max==null?'':it.max}"></label>`:''}
+    ${showOpts?`<label class="wide">Options (une par ligne). Ajoutez les nouvelles à la fin.<textarea data-f="options">${esc((it.options||[]).join('\n'))}</textarea></label>`:''}
+    <label class="wide">Aide sous la question<input type="text" data-f="hint" value="${esc(it.hint||'')}"></label>
+    <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" data-f="req"${it.req?' checked':''}> Réponse obligatoire</label></div>`;
+}
+function adminSettings(){
+  const s=cfg.settings;
+  return saveBar()+`<section class="card"><div class="edit"><label class="wide">Titre affiché en haut de la page<input type="text" data-setting="title" value="${esc(s.title)}"></label>
+    <label class="wide">Texte d'introduction (confidentialité, durée, consignes)<textarea data-setting="intro" style="min-height:140px">${esc(s.intro)}</textarea></label>
+    <label class="wide">Message de remerciement après l'envoi<textarea data-setting="thanks" style="min-height:90px">${esc(s.thanks)}</textarea></label></div></section>`;
+}
+function adminPreview(){
+  return `<div class="note">Aperçu en lecture seule de ce que verront les participants, avec vos modifications non publiées.</div><div class="card"><p>${esc(cfg.settings.intro||'').replace(/\n/g,'<br>')}</p></div>`+sectionsHtml({},true);
+}
+function csvCell(v){const s=v==null?'':String(v); return /[";\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+function csvText(headers,rows){ return '\ufeff'+[headers].concat(rows).map(r=>r.map(csvCell).join(';')).join('\n')+'\n' }
+function dictCsv(){
+  const head=['code','section','type','role','part','label','options','unit','min','max']; const rows=[];
+  cfg.sections.forEach(s=>secItems(s.id).forEach(it=>{
+    const opts=it.type==='choice'?(it.options||[]).map((o,k)=>(k+1)+'='+o).join(' | '):it.type==='multi'?(it.options||[]).map((o,k)=>'SQ'+String(k+1).padStart(2,'0')+'='+o).join(' | '):'';
+    const base=[it.sec,'',it.role||'','',it.label,'',it.unit||'',it.min==null?'':it.min,it.max==null?'':it.max];
+    if(it.type==='dual'){ rows.push([it.id+'i',s.id,'scale5',it.role||'','importance',it.label,'','','','']); rows.push([it.id+'p',s.id,'scale5',it.role||'','probabilite',it.label,'','','','']); return }
+    const type=it.type==='scale'?'scale5':it.type;
+    rows.push([it.id,s.id,type,it.role||'','',it.label,opts,it.unit||'',it.min==null?'':it.min,it.max==null?'':it.max]);
+  }));
+  return csvText(head,rows).replace(/;/g,',').replace(/^\ufeff/,'\ufeff');
+}
+function dictCsvComma(){
+  const head=['code','section','type','role','part','label','options','unit','min','max']; const rows=[];
+  const q=v=>{const s=v==null?'':String(v); return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+  cfg.sections.forEach(s=>secItems(s.id).forEach(it=>{
+    const opts=it.type==='choice'?(it.options||[]).map((o,k)=>(k+1)+'='+o).join(' | '):it.type==='multi'?(it.options||[]).map((o,k)=>'SQ'+String(k+1).padStart(2,'0')+'='+o).join(' | '):'';
+    if(it.type==='dual'){ rows.push([it.id+'i',s.id,'scale5',it.role||'','importance',it.label,'','','','']); rows.push([it.id+'p',s.id,'scale5',it.role||'','probabilite',it.label,'','','','']); return }
+    rows.push([it.id,s.id,it.type==='scale'?'scale5':it.type,it.role||'','',it.label,opts,it.unit||'',it.min==null?'':it.min,it.max==null?'':it.max]);
+  }));
+  return '\ufeff'+[head].concat(rows).map(r=>r.map(q).join(',')).join('\n')+'\n';
+}
+function adminExport(){
+  return `<section class="card"><h2>Dictionnaire des questions pour le script R</h2><p style="margin:8px 0 12px">Le script d'analyse lit deux fichiers : l'export CSV des réponses (onglet Réponses) et ce dictionnaire, qui dit à quoi sert chaque colonne. Téléchargez-le de nouveau chaque fois que vous modifiez les questions.</p>
+  <div class="row"><button class="btn primary" data-act="dict">Télécharger dynabiod_dictionnaire.csv</button><span class="small muted">${cfg.items.length} questions, version enregistrée ${dirty?'+ modifications non publiées':'à jour'}</span></div></section>`;
+}
+async function loadResponses(){
+  respLoading=true; respError=''; render();
+  try{ const r=await api('list',{key:adminKey}); if(!r.ok) throw new Error(r.error||'Refusé.'); resp=r }
+  catch(e){ respError='Lecture impossible : '+(e.message||'erreur réseau') }
+  respLoading=false; render();
+}
+function adminResponses(){
+  let h=`<div class="card row" style="justify-content:space-between"><span>${respLoading?'Chargement…':resp?`<strong>${resp.rows.length}</strong> réponse(s)`:'—'}</span><span class="row" style="gap:8px">${resp&&resp.url?`<a class="btn" href="${esc(resp.url)}" target="_blank" rel="noopener">Ouvrir la feuille Google</a>`:''}<button class="btn" data-act="refresh">Actualiser</button><button class="btn" data-act="csv"${resp&&resp.rows.length?'':' disabled'}>Télécharger en CSV</button></span></div>`;
+  if(respError) return h+`<div class="note">${esc(respError)}</div>`;
+  if(!resp) return h;
+  if(!resp.rows.length) return h+`<div class="card"><p>Aucune réponse pour l'instant. Partagez l'adresse de cette page avec les participants.</p></div>`;
+  const hd=resp.headers, iDate=hd.indexOf('submitdate'), iId=hd.indexOf('id'), iV=hd.indexOf('cfgversion');
+  const meta=['id','submitdate','cfgversion'];
+  h+=`<section class="card"><h3>Réponses reçues</h3><div class="tablewrap"><table><thead><tr><th>N°</th><th>Date</th><th>Champs remplis</th><th>Version du questionnaire</th><th></th></tr></thead><tbody>${resp.rows.map((r,i)=>{
+    const filled=r.filter((c,k)=>!meta.includes(hd[k])&&c!==''&&c!=null).length;
+    const id=String(r[iId]); const d=r[iDate]?new Date(r[iDate]).toLocaleString('fr-FR'):'';
+    return `<tr><td>${i+1}</td><td>${esc(d)}</td><td>${filled}</td><td>${esc(r[iV]?new Date(+r[iV]).toLocaleDateString('fr-FR'):'')}</td><td>${confirmKey==='r:'+id?`<button class="btn sm danger" data-act="delResp" data-rid="${esc(id)}">Confirmer</button>`:`<button class="btn sm ghost" data-act="askDelResp" data-rid="${esc(id)}">Supprimer</button>`}</td></tr>`}).join('')}</tbody></table></div><p class="small muted" style="margin-top:8px">${resp.headers.length} colonnes dans la feuille. Les noms de colonnes sont les codes des questions.</p></section>`;
+  return h;
+}
+function nextCode(sec){
+  let max=0; cfg.items.forEach(i=>{ if(i.id.startsWith(sec)){ const n=parseInt(i.id.slice(sec.length),10); if(isFinite(n)&&String(n)===i.id.slice(sec.length)) max=Math.max(max,n) } });
+  let n=max+1; while(itemById(sec+n)) n++; return sec+n;
+}
+function nextSecId(){
+  for(let c=65;c<=90;c++){ const id=String.fromCharCode(c); if(!cfg.sections.some(s=>s.id===id)) return id }
+  let n=1; while(cfg.sections.some(s=>s.id==='S'+n)) n++; return 'S'+n;
+}
+function download(name,text,type){
+  const a=document.createElement('a'); const url=URL.createObjectURL(new Blob([text],{type:type||'text/csv;charset=utf-8'}));
+  a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+function markDirty(){ dirty=true; saveMsg=null }
+function bindAdmin(root){
+  root.addEventListener('change',e=>{
+    if(view!=='admin') return; const t=e.target;
+    if(t.dataset.sectitle){ const s=cfg.sections.find(x=>x.id===t.dataset.sectitle); if(s){ s.title=t.value; markDirty(); render() } return }
+    if(t.dataset.setting){ cfg.settings[t.dataset.setting]=t.value; markDirty(); updSave(); return }
+    const form=t.closest('[data-edit]'); if(form&&t.dataset.f){
+      const it=itemById(form.dataset.edit); if(!it) return; const f=t.dataset.f;
+      if(f==='id'){
+        const v=t.value.trim();
+        if(v===it.id) return;
+        if(!CODE_RE.test(v)) codeErr[it.id]='Code invalide : lettres et chiffres, 12 caractères au plus, commence par une lettre.';
+        else if(itemById(v)) codeErr[it.id]='Ce code est déjà utilisé.';
+        else { delete codeErr[it.id]; it.id=v; openEdit=v }
+        markDirty(); render(); return;
+      }
+      if(f==='req') it.req=t.checked;
+      else if(f==='options') it.options=t.value.split('\n').map(x=>x.trim()).filter(Boolean);
+      else if(['min','max'].includes(f)){ const v=parseFloat(t.value); if(isFinite(v)) it[f]=v; else delete it[f] }
+      else if(f==='role'){ if(t.value) it.role=t.value; else delete it.role }
+      else if(f==='sec'){ it.sec=t.value; cfg.items.splice(cfg.items.indexOf(it),1); let at=-1; cfg.items.forEach((x,i)=>{ if(x.sec===t.value) at=i }); if(at<0) cfg.items.push(it); else cfg.items.splice(at+1,0,it) }
+      else it[f]=t.value;
+      if(f==='type'){ delete it.role; if((it.type==='choice'||it.type==='multi')&&!(it.options&&it.options.length)) it.options=['Option 1','Option 2'] }
+      markDirty();
+      if(['type','sec','role'].includes(f)) render(); else updSave();
+    }
+  });
+  root.addEventListener('click',async e=>{
+    const t=e.target.closest('button'); if(!t) return;
+    if(t.dataset.atab){ adminTab=t.dataset.atab; confirmKey=null; if(adminTab==='responses'&&!resp) loadResponses(); render(); return }
+    const act=t.dataset.act; if(!act) return; const id=t.dataset.id;
+    if(act==='logout'){ adminKey=''; try{sessionStorage.removeItem('dynabiod-key')}catch(_){} resp=null; view='survey'; history.replaceState(null,'',location.pathname+location.search); render(); return }
+    if(act==='edit'){ openEdit=openEdit===id?null:id; render(); return }
+    if(act==='askDel'){ confirmKey='it:'+id; render(); return }
+    if(act==='del'){ cfg.items=cfg.items.filter(x=>x.id!==id); confirmKey=null; markDirty(); render(); return }
+    if(act==='askDelSec'){ confirmKey='sec:'+t.dataset.sec; render(); return }
+    if(act==='delSec'){ const sid=t.dataset.sec; cfg.items=cfg.items.filter(x=>x.sec!==sid); cfg.sections=cfg.sections.filter(x=>x.id!==sid); confirmKey=null; markDirty(); render(); return }
+    if(act==='secup'||act==='secdown'){ const i=cfg.sections.findIndex(x=>x.id===t.dataset.sec), j=i+(act==='secup'?-1:1); if(j>=0&&j<cfg.sections.length){ const tmp=cfg.sections[i]; cfg.sections[i]=cfg.sections[j]; cfg.sections[j]=tmp; markDirty(); render() } return }
+    if(act==='up'||act==='down'){ const i=cfg.items.findIndex(x=>x.id===id); const sec=cfg.items[i].sec; const dir=act==='up'?-1:1; let j=i+dir; while(j>=0&&j<cfg.items.length&&cfg.items[j].sec!==sec) j+=dir; if(j>=0&&j<cfg.items.length){ const tmp=cfg.items[i]; cfg.items[i]=cfg.items[j]; cfg.items[j]=tmp; markDirty(); render() } return }
+    if(act==='addItem'){ const sid=t.dataset.sec; const nid=nextCode(sid); let at=-1; cfg.items.forEach((x,i)=>{ if(x.sec===sid) at=i }); const it={id:nid,sec:sid,type:'scale',label:'Nouvelle question'}; if(at<0) cfg.items.push(it); else cfg.items.splice(at+1,0,it); openEdit=nid; markDirty(); render(); return }
+    if(act==='addSec'){ cfg.sections.push({id:nextSecId(),title:'Nouvelle section'}); markDirty(); render(); return }
+    if(act==='discard'){ await loadConfig(true); dirty=false; openEdit=null; codeErr={}; saveMsg={ok:true,text:'Modifications annulées.'}; render(); return }
+    if(act==='saveCfg'){
+      const bad=Object.keys(codeErr); if(bad.length){ saveMsg={ok:false,text:'Corrigez d\'abord les codes de question invalides.'}; render(); return }
+      const noOpt=cfg.items.find(i=>(i.type==='choice'||i.type==='multi')&&(i.options||[]).length<2);
+      if(noOpt){ saveMsg={ok:false,text:'La question '+noOpt.id+' doit avoir au moins deux options.'}; render(); return }
+      saveMsg={ok:true,text:'Enregistrement…'}; render();
+      try{
+        const r=await api('saveConfig',{key:adminKey,baseVersion:cfgVersion,config:{settings:cfg.settings,sections:cfg.sections,items:cfg.items}});
+        if(!r.ok) throw new Error(r.error||'Refusé par le serveur.');
+        cfgVersion=r.version; dirty=false; saveMsg={ok:true,text:'Publié. Les participants voient la nouvelle version.'};
+      }catch(err){ saveMsg={ok:false,text:'Échec : '+(err.message||'erreur réseau')} }
+      render(); return }
+    if(act==='refresh'){ await loadResponses(); return }
+    if(act==='askDelResp'){ confirmKey='r:'+t.dataset.rid; render(); return }
+    if(act==='delResp'){ try{ const r=await api('delete',{key:adminKey,id:t.dataset.rid}); if(!r.ok) throw new Error(r.error) }catch(err){ respError='Suppression impossible : '+(err.message||'erreur réseau') } confirmKey=null; await loadResponses(); return }
+    if(act==='csv'&&resp){ download('dynabiod-reponses.csv',csvText(resp.headers,resp.rows)); return }
+    if(act==='dict'){ download('dynabiod_dictionnaire.csv',dictCsvComma()); return }
+  });
+  root.addEventListener('submit',async e=>{
+    if(e.target.id!=='loginform') return; e.preventDefault();
+    const key=document.getElementById('adminkey').value; if(!key) return;
+    saveMsg={login:'Vérification…'}; render();
+    try{ const r=await api('check',{key}); if(!r.ok) throw new Error(r.error||'Refusé.'); adminKey=key; try{sessionStorage.setItem('dynabiod-key',key)}catch(_){} view='admin'; saveMsg=null; await loadConfig(true) }
+    catch(err){ saveMsg={login:err.message||'Connexion impossible.'} }
+    render();
+  });
+}
+function updSave(){ const el=document.querySelector('.savebar'); if(el) el.outerHTML=saveBar() }
+
+/* ============================ Rendu et démarrage ============================ */
+function render(){
+  const app=document.getElementById('app'), tabs=document.getElementById('tabs');
+  document.getElementById('title').textContent=cfg.settings.title||'Questionnaire';
+  document.title=cfg.settings.title||'Questionnaire DynaBIOD';
+  document.getElementById('adminlink').parentElement.hidden=(view==='admin');
+  tabs.hidden=view!=='admin';
+  if(view==='admin'){ tabs.innerHTML=adminTabsHtml(); }
+  if(view==='survey') app.innerHTML=surveyHtml();
+  else if(view==='thanks') app.innerHTML=thanksHtml();
+  else if(view==='login') app.innerHTML=loginHtml();
+  else if(view==='admin'){
+    app.innerHTML=adminTab==='questions'?adminQuestions():adminTab==='settings'?adminSettings():adminTab==='preview'?adminPreview():adminTab==='responses'?adminResponses():adminExport();
+  }
+}
+async function loadConfig(force){
+  const r=await api('config');
+  if(!r.ok) throw new Error(r.error||'Configuration illisible.');
+  cfgVersion=r.version||0;
+  if(r.config&&Array.isArray(r.config.items)&&Array.isArray(r.config.sections)){
+    cfg={settings:Object.assign(clone(DEFAULT_SETTINGS),r.config.settings||{}),sections:r.config.sections,items:r.config.items};
+  } else if(force){ cfg={settings:clone(DEFAULT_SETTINGS),sections:clone(SECTIONS),items:clone(ITEMS)} }
+}
+async function boot(){
+  loadError=''; render();
+  try{ await loadConfig(false) }
+  catch(e){ loadError='Impossible de charger le questionnaire ('+(e.message||'erreur réseau')+'). Vérifiez votre connexion et réessayez.' }
+  try{ const d=localStorage.getItem('dynabiod-draft'); if(d&&!Object.keys(answers).length) answers=JSON.parse(d)||{} }catch(_){}
+  route(); 
+}
+function route(){
+  if(location.hash==='#admin'){
+    if(adminKey){ view='admin'; if(adminTab==='responses'&&!resp) loadResponses() } else view='login';
+  } else if(view==='admin'||view==='login') view='survey';
+  render();
+}
+window.addEventListener('hashchange',route);
+window.addEventListener('beforeunload',e=>{ if(dirty){ e.preventDefault(); e.returnValue='' } });
+bindSurvey(document.getElementById('app')); bindAdmin(document.getElementById('app')); bindAdmin(document.getElementById('tabs'));
+document.getElementById('app').addEventListener('click',e=>{ if(e.target.id==='backsurvey'){ e.preventDefault(); history.replaceState(null,'',location.pathname+location.search); view='survey'; render() } });
+boot();
+</script>
+</body>
+</html>
